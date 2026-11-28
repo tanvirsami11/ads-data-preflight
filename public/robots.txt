@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ads-data-preflight.pages.dev/sitemap.xml
