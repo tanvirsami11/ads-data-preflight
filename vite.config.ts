@@ -1,6 +1,7 @@
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import { resolveCanonicalSiteUrl } from './src/utils/canonicalUrl';
 
 function canonicalMetaPlugin(siteUrl: string): Plugin {
   const normalizedUrl = siteUrl.trim().replace(/\/+$/, '');
@@ -24,7 +25,11 @@ function canonicalMetaPlugin(siteUrl: string): Plugin {
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '');
-  const siteUrl = env.VITE_SITE_URL || env.CF_PAGES_URL || '';
+  const siteUrl = resolveCanonicalSiteUrl({
+    VITE_SITE_URL: env.VITE_SITE_URL || process.env.VITE_SITE_URL,
+    CF_PAGES_URL: env.CF_PAGES_URL || process.env.CF_PAGES_URL,
+    CF_PAGES_BRANCH: env.CF_PAGES_BRANCH || process.env.CF_PAGES_BRANCH,
+  });
 
   return {
     plugins: [react(), tailwindcss(), canonicalMetaPlugin(siteUrl)],

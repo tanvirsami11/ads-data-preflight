@@ -29,6 +29,12 @@ export function FindingsTable({
   const [currentPage, setCurrentPage] = useState(1);
 
   useEffect(() => {
+    setSearchQuery('');
+    setActiveFilter('ALL');
+    setCurrentPage(1);
+  }, [result.dataset, result.config.workflow]);
+
+  useEffect(() => {
     setCurrentPage(1);
   }, [result, searchQuery, activeFilter]);
 

@@ -9,6 +9,7 @@ import {
   buildDiagnosticCsv,
   buildDiagnosticJson,
   DEFAULT_VALIDATION_CONFIG,
+  parseConversionFile,
   parseConversionText,
   redactDiagnosticValue,
   runPreflightValidation,
@@ -17,6 +18,7 @@ import {
   validatePhoneIdentifier,
   validateTimestampValue,
 } from '../engine';
+import { resolveCanonicalSiteUrl } from '../utils/canonicalUrl';
 
 describe('CSV & TSV Parser + Structural Header/Row Checks', () => {
   it('parses CSV and TSV with UTF-8 BOM, quoted commas, embedded quotes, newlines, Unicode, and leading zeros', () => {
@@ -283,5 +285,86 @@ describe('Identifier, Currency, Event Source, Sample Scenarios & Privacy Redacti
     expect(result.summary.totalRecords).toBe(5000);
     expect(result.summary.readyRecords).toBe(5000);
     expect(result.summary.blockingErrors).toBe(0);
+  });
+
+  it('rejects UTF-16LE, UTF-16BE, ZIP, Avro, and NUL-byte File uploads while detecting UTF-8 BOM bytes', async () => {
+    // UTF-16LE BOM (FF FE) + "gclid" in UTF-16LE
+    const utf16LeBytes = new Uint8Array([0xff, 0xfe, 0x67, 0x00, 0x63, 0x00, 0x6c, 0x00, 0x69, 0x00, 0x64, 0x00]);
+    const utf16LeFile = new File([utf16LeBytes], 'utf16le.csv', { type: 'text/csv' });
+    const utf16LeRes = await parseConversionFile(utf16LeFile);
+    expect(utf16LeRes.ok).toBe(false);
+    if (!utf16LeRes.ok) expect(utf16LeRes.error.code).toBe('BINARY_OR_UTF16');
+
+    // UTF-16BE BOM (FE FF)
+    const utf16BeBytes = new Uint8Array([0xfe, 0xff, 0x00, 0x67, 0x00, 0x63]);
+    const utf16BeFile = new File([utf16BeBytes], 'utf16be.csv', { type: 'text/csv' });
+    const utf16BeRes = await parseConversionFile(utf16BeFile);
+    expect(utf16BeRes.ok).toBe(false);
+    if (!utf16BeRes.ok) expect(utf16BeRes.error.code).toBe('BINARY_OR_UTF16');
+
+    // Apache Avro magic bytes (Obj\x01) renamed to .csv
+    const avroBytes = new Uint8Array([0x4f, 0x62, 0x6a, 0x01, 0x02, 0x16]);
+    const avroDisguised = new File([avroBytes], 'disguised.csv', { type: 'text/csv' });
+    const avroRes = await parseConversionFile(avroDisguised);
+    expect(avroRes.ok).toBe(false);
+    if (!avroRes.ok) expect(avroRes.error.code).toBe('BINARY_OR_UTF16');
+
+    // Real UTF-8 BOM bytes (EF BB BF) on File upload preserves hadBom = true even after Blob.text() strips BOM
+    const utf8Body = new TextEncoder().encode('gclid,conversion_event_time\nCjwKTest0001,2026-10-20T10:00:00Z\n');
+    const utf8WithBom = new Uint8Array(3 + utf8Body.length);
+    utf8WithBom.set([0xef, 0xbb, 0xbf], 0);
+    utf8WithBom.set(utf8Body, 3);
+    const bomFile = new File([utf8WithBom], 'bom-utf8.csv', { type: 'text/csv' });
+    const bomRes = await parseConversionFile(bomFile);
+    expect(bomRes.ok).toBe(true);
+    if (bomRes.ok) {
+      expect(bomRes.dataset.hadBom).toBe(true);
+      expect(bomRes.dataset.headers[0]).toBe('gclid');
+    }
+  });
+
+  it('matches uncertain header hints strictly on whole token boundaries without substring collisions', () => {
+    const { initialMappings, suggestions } = suggestFieldMappings(
+      ['contact_mail', 'mobile', 'occurred_at', 'deal_value', 'curr', 'event_id', 'hotel_name', 'voicemail_opt_in', 'interaction_type'],
+      'ENHANCED_CONVERSIONS_FOR_LEADS'
+    );
+    expect(initialMappings).toEqual({ event_id: 'event_id' });
+
+    const byField = Object.fromEntries(
+      suggestions.map((s) => [s.destinationField, s.suggestedColumn])
+    );
+    expect(byField.conversion_date_time).toBe('occurred_at');
+    expect(byField.currency_code).toBe('curr');
+    expect(byField.email).toBe('contact_mail');
+    expect(byField.phone_number).toBe('mobile');
+    expect(byField.conversion_value).toBe('deal_value');
+    // Ensure unrelated words containing "action", "tel", or "mail" substrings are NOT matched
+    expect(byField.conversion_action).toBeNull();
+  });
+
+  it('normalizes Cloudflare Pages production deployment hash URLs to canonical project domain', () => {
+    expect(
+      resolveCanonicalSiteUrl({
+        VITE_SITE_URL: '',
+        CF_PAGES_URL: 'https://bc11a15e.ads-data-preflight.pages.dev',
+        CF_PAGES_BRANCH: 'main',
+      })
+    ).toBe('https://ads-data-preflight.pages.dev');
+
+    expect(
+      resolveCanonicalSiteUrl({
+        VITE_SITE_URL: '',
+        CF_PAGES_URL: 'https://bc11a15e.ads-data-preflight.pages.dev',
+        CF_PAGES_BRANCH: 'preview-branch',
+      })
+    ).toBe('https://bc11a15e.ads-data-preflight.pages.dev');
+
+    expect(
+      resolveCanonicalSiteUrl({
+        VITE_SITE_URL: 'https://custom.example.com/',
+        CF_PAGES_URL: 'https://bc11a15e.ads-data-preflight.pages.dev',
+        CF_PAGES_BRANCH: 'main',
+      })
+    ).toBe('https://custom.example.com');
   });
 });

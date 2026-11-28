@@ -1,11 +1,12 @@
 import { expect, test } from '@playwright/test';
 import fs from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import Papa from 'papaparse';
 
 const SCREENSHOT_DIR =
   process.env.ADS_QA_SCREENSHOT_DIR ||
-  'C:/Users/Lenovo/.gemini/antigravity/brain/ccf96ef8-30a9-4dda-9bd7-05e7890fe282/ads-preflight-screenshots';
+  path.join(os.tmpdir(), 'ads-data-preflight-e2e-screenshots');
 
 async function readDownloadedFile(download: import('@playwright/test').Download): Promise<string> {
   const filePath = await download.path();
@@ -98,7 +99,14 @@ test.describe('Ads Data Preflight — Complete Chromium E2E Verification', () =>
     expect(parsedJson.summary.totalRecords).toBe(7);
     expect(jsonText).not.toContain('taylor.kim@fictional-b2b.example');
 
-    // 12. Reset workspace
+    // 12. Stale filter/search cleared on sample switch, followed by Reset workspace
+    await page.getByRole('button', { name: /With errors/i }).click();
+    await page.getByLabel('Search row diagnostics').fill('CLICK_ID_SCIENTIFIC_NOTATION');
+    await expect(page.locator('tbody tr')).toHaveCount(1);
+    await page.getByRole('button', { name: 'Try clean sample' }).click();
+    await expect(page.locator('tbody tr')).toHaveCount(5);
+    await expect(page.getByLabel('Search row diagnostics')).toHaveValue('');
+
     await page.getByRole('button', { name: 'Reset workspace' }).click();
     await expect(page.getByTestId('kpi-total-records')).toBeHidden();
     await expect(page.getByRole('button', { name: 'Run preflight' })).toBeDisabled();
@@ -112,12 +120,14 @@ test.describe('Ads Data Preflight — Complete Chromium E2E Verification', () =>
   }) => {
     await page.goto('/');
 
-    // 3. Synthetic CSV upload in Offline Conversion Import with missing timezone resolved via fallback setting
-    const syntheticCsv = [
-      'gclid,occurred_at,deal_value,currency_code',
-      'CjwKSyntheticUploadRow0001,04/05/2026 13:45:00,299.95,USD',
-      'CjwKSyntheticUploadRow0002,04/06/2026 09:10:00,150.00,USD',
-    ].join('\r\n');
+    // 3. Synthetic CSV upload with UTF-8 BOM in Offline Conversion Import with uncertain column hints ("occurred_at", "deal_value", "curr")
+    const syntheticCsv =
+      '\uFEFF' +
+      [
+        'gclid,occurred_at,deal_value,curr',
+        'CjwKSyntheticUploadRow0001,04/05/2026 13:45:00,299.95,USD',
+        'CjwKSyntheticUploadRow0002,04/06/2026 09:10:00,150.00,USD',
+      ].join('\r\n');
 
     await page.getByTestId('conversion-file-input').setInputFiles({
       name: 'agency-offline-batch.csv',
@@ -127,10 +137,14 @@ test.describe('Ads Data Preflight — Complete Chromium E2E Verification', () =>
 
     await expect(page.getByText('agency-offline-batch.csv')).toBeVisible();
     await expect(page.getByTestId('uploaded-file-summary')).toContainText('CSV (Comma (,))');
+    await expect(page.getByTestId('uploaded-file-summary')).toContainText('UTF-8 BOM stripped');
 
-    // 6. Uncertain column hint ("occurred_at" and "deal_value") requires explicit confirmation
+    // 6. Uncertain column hints ("occurred_at", "deal_value", "curr") require explicit confirmation and never collide on substrings
+    await expect(page.getByRole('button', { name: 'Use "occurred_at"' })).toHaveCount(1);
+    await expect(page.getByRole('button', { name: 'Use "curr"' })).toHaveCount(1);
     await page.getByRole('button', { name: 'Use "occurred_at"' }).click();
     await page.getByRole('button', { name: 'Use "deal_value"' }).click();
+    await page.getByRole('button', { name: 'Use "curr"' }).click();
 
     // 7. Configure US slash dates + UTC-05:00 fallback timezone and run preflight
     await page
@@ -167,6 +181,14 @@ test.describe('Ads Data Preflight — Complete Chromium E2E Verification', () =>
 
     await expect(page.getByTestId('kpi-errors')).toContainText('0');
     await expect(page.getByTestId('kpi-ready')).toContainText('2');
+
+    // UTF-16LE CSV upload must be rejected even though browser Blob.text() BOM-sniffs UTF-16
+    await page.getByTestId('conversion-file-input').setInputFiles({
+      name: 'excel-unicode-utf16le.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from([0xff, 0xfe, 0x67, 0x00, 0x63, 0x00, 0x6c, 0x00, 0x69, 0x00, 0x64, 0x00]),
+    });
+    await expect(page.getByRole('alert')).toContainText('Binary or UTF-16 encoding detected');
   });
 
   test('11: Privacy & network inspection — zero outbound leaks, zero storage writes, zero console PII', async ({

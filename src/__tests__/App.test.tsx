@@ -84,4 +84,25 @@ describe('Ads Data Preflight UI Workflows', () => {
     expect(await screen.findByTestId('kpi-errors')).toHaveTextContent('0');
     expect(screen.getByTestId('kpi-warnings')).toHaveTextContent('1');
   });
+
+  it('clears stale table filter and search query when switching between datasets or samples', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole('button', { name: /Try sample with issues/i }));
+    await user.click(screen.getByRole('button', { name: /With errors/i }));
+    await user.type(
+      screen.getByLabelText(/Search row diagnostics/i),
+      'CLICK_ID_SCIENTIFIC_NOTATION'
+    );
+    expect(screen.getAllByRole('row')).toHaveLength(2); // 1 header + 1 matching error row
+
+    // Switch directly to Clean sample without clicking Reset
+    await user.click(screen.getByRole('button', { name: /Try clean sample/i }));
+    expect(
+      screen.queryByText(/No conversion records match the selected filter or search query/i)
+    ).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/Search row diagnostics/i)).toHaveValue('');
+    expect(screen.getAllByRole('row')).toHaveLength(6); // 1 header + all 5 clean rows
+  });
 });

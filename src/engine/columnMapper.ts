@@ -111,17 +111,31 @@ export function suggestFieldMappings(
   }
 
   // Pass 2: uncertain hints — surfaced for one-click user confirmation, NOT auto-confirmed!
+  // Match on whole underscore-delimited tokens (`_${norm}_` contains `_${hint}_`) rather than raw
+  // character substrings so "occurred_at" never collides with "curr" or "hotel" with "tel".
   for (const item of suggestions) {
     if (item.confidence === 'exact') continue;
     const hints = UNCERTAIN_HINTS[item.destinationField] ?? [];
-    const candidate = validHeaders.find((h) => {
+    if (hints.length === 0) continue;
+
+    // Prefer an exact normalized header match first, then a whole-token boundary match
+    const exactHintCandidate = validHeaders.find((h) => {
       if (usedHeaders.has(h)) return false;
       const norm = normalizeToken(h);
-      return hints.some((hint) => norm === hint || norm.includes(hint));
+      return hints.includes(norm);
     });
 
-    if (candidate) {
-      item.suggestedColumn = candidate;
+    const tokenBoundaryCandidate =
+      exactHintCandidate ??
+      validHeaders.find((h) => {
+        if (usedHeaders.has(h)) return false;
+        const boundedNorm = `_${normalizeToken(h)}_`;
+        return hints.some((hint) => boundedNorm.includes(`_${hint}_`));
+      });
+
+    if (tokenBoundaryCandidate) {
+      usedHeaders.add(tokenBoundaryCandidate);
+      item.suggestedColumn = tokenBoundaryCandidate;
       item.confidence = 'uncertain';
     }
   }
