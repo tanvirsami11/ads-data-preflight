@@ -21,13 +21,14 @@ For setup commands, see `README.md`. For detailed verification logs and test evi
 ## 2. Technology Stack and Architecture
 
 - **Frontend & Styling:** React `^19.0.0`, TypeScript `~5.7.3`, Tailwind CSS `^4.0.9` (`@tailwindcss/vite`), Lucide React `^0.475.0`
-- **CSV/TSV Parsing:** PapaParse `^5.5.2` (`dynamicTyping: false` strict string mode)
-- **Build Tool:** Vite `^6.2.0` (with custom `canonicalMetaPlugin` in `vite.config.ts` injecting `VITE_SITE_URL` / `CF_PAGES_URL` into `index.html`)
+- **CSV/TSV Parsing:** PapaParse `^5.5.2` (`dynamicTyping: false` strict string mode, guarded by byte-level `inspectLeadingBytes` in `src/engine/csvParser.ts` to reject UTF-16LE/BE, ZIP/XLSX, Avro, and NUL-byte files before text decoding while preserving UTF-8 BOM detection)
+- **Build Tool:** Vite `^6.2.0` (with `canonicalMetaPlugin` in `vite.config.ts` and `resolveCanonicalSiteUrl` in `src/utils/canonicalUrl.ts` normalizing Cloudflare Pages production deployment preview hashes to `https://ads-data-preflight.pages.dev/`)
 - **Automated Testing:** Vitest `^3.0.7` + JSDOM + React Testing Library, and Playwright `^1.51.0` (Chromium, running on port `4175` against static `vite preview`)
-- **Architectural Separation:**
+- **Architectural Separation & Privacy:**
   - `src/engine/` is 100% independent of React and deterministic.
   - `src/workers/preflight.worker.ts` offloads `runPreflightValidation` to an ES module Web Worker for datasets `>= 500` rows when `Worker` is available, falling back seamlessly to inline execution in JSDOM or smaller files.
   - `src/hooks/usePreflightWorkspace.ts` holds all parsed records strictly in React memory (zero `localStorage`, zero `sessionStorage`, zero backend calls) and revokes temporary Blob URLs after downloads.
+  - On the hosted Cloudflare Pages deployment (`https://ads-data-preflight.pages.dev/`), Cloudflare Web Analytics (`static.cloudflareinsights.com/beacon.min.js` and `cloudflareinsights.com/cdn-cgi/rum`) collects aggregate page-load and visit metrics without reading or transmitting uploaded conversion files or customer identifiers.
 
 ---
 
@@ -45,8 +46,8 @@ C:\Users\Lenovo\Projects\AdsDataPreflight
 │   └── sitemap.xml                 # XML sitemap
 ├── src/
 │   ├── __tests__/
-│   │   ├── App.test.tsx            # Component workflow tests
-│   │   └── engine.test.ts          # Unit tests for parser, rules, redaction & 5k batch
+│   │   ├── App.test.tsx            # Component workflow & dataset-switch filter reset tests (3 tests)
+│   │   └── engine.test.ts          # Parser, byte guard, header token hints, rules, redaction, 5k batch & canonical URL tests (12 tests)
 │   ├── components/                 # Locked 14-component UI workspace
 │   ├── data/
 │   │   └── sampleDatasets.ts       # Synthetic Sample A (clean) & Sample B (with issues)
@@ -58,6 +59,7 @@ C:\Users\Lenovo\Projects\AdsDataPreflight
 │   ├── test/
 │   │   └── setup.ts
 │   ├── utils/
+│   │   ├── canonicalUrl.ts         # Cloudflare Pages production vs preview canonical URL resolver
 │   │   ├── download.ts
 │   │   └── formatters.ts
 │   ├── workers/
@@ -120,14 +122,14 @@ Key enforced behaviors:
 ## 7. Unit and Component Test Results
 
 - **Command:** `npm test` (`vitest run`)
-- **Result:** **2/2 test files passed, 11/11 tests passed** (`src/__tests__/engine.test.ts` and `src/__tests__/App.test.tsx`), covering all CSV/TSV edge cases, structural/header checks, timestamp/timezone/lookback rules, E.164/email/SHA-256 checks, Sample A & Sample B counts, PII redaction in exports, 5,000-row batch validation, and interactive UI flows.
+- **Result:** **2/2 test files passed, 15/15 tests passed** (`src/__tests__/engine.test.ts` — 12 tests, and `src/__tests__/App.test.tsx` — 3 tests), covering CSV/TSV edge cases, byte-level UTF-16/ZIP/Avro/UTF-8 BOM detection, structural/header checks, whole-token uncertain header matching, timestamp/timezone/lookback rules, E.164/email/SHA-256 checks, Sample A & Sample B counts, PII redaction in exports, 5,000-row batch validation, canonical URL normalization, and interactive UI flows (including filter/search reset across dataset switches).
 
 ---
 
 ## 8. Playwright Browser Test Results
 
 - **Command:** `npm run test:e2e` (`playwright test` on Chromium against static `dist/` served on `http://127.0.0.1:4175`)
-- **Result:** **4/4 E2E suites passed** (covering all 12 required browser scenarios: clean sample, broken sample, synthetic CSV & TSV uploads, workflow switching, uncertain column confirmation, validation settings, row detail drawer PII redaction, downloaded CSV & JSON file verification, workspace reset, network/storage/console privacy audit, static SEO assets, and zero horizontal overflow across `1440px`–`375px`).
+- **Result:** **4/4 E2E suites passed** (covering clean sample, broken sample, direct sample-to-sample filter reset, synthetic CSV/TSV & UTF-16LE uploads, workflow switching, uncertain column confirmation, validation settings, row detail drawer PII redaction, downloaded CSV & JSON file verification, workspace reset, network/storage/console privacy audit, static SEO assets, and zero horizontal overflow across `1440px`–`375px`).
 
 ---
 
@@ -138,12 +140,17 @@ Key enforced behaviors:
 
 ---
 
-## 10. Current Git Branch, Commit, and Remote Status
+## 10. Current Git Branch, Commit, Remote, and Deployment Status
 
 - **Active Branch:** `main`
-- **Latest Commit:** `d143b39` (`d143b3915ea2120664395eab6d87e58fbc64a15d` — `Initial release: Ads Data Preflight MVP`)
-- **Configured Git Remote:** None (`git remote -v` is empty; public push was intentionally withheld pending user authorization).
-- **Working Tree Note:** All MVP files are committed in `d143b39`; `PROJECT_CONTEXT.md` has been added as an untracked handover file so existing Git history (`d143b39`) remains untouched.
+- **Configured Git Remote (`origin`):** `https://github.com/tanvirsami11/ads-data-preflight.git`
+- **Live Production URL:** `https://ads-data-preflight.pages.dev/` (Cloudflare Pages project `ads-data-preflight`, production branch `main`)
+- **Published Commit History (`origin/main`):**
+  - `8fcc991` (`8fcc991101571c99151693c80f9d375fce17b015`) — `Update DELIVERY_REPORT.md with complete autonomous live QA results` (deployed on Cloudflare Pages `ab86a342`, `status: success`)
+  - `f3ef80f` (`f3ef80f5ebea6e0e2ea174725db1a678ddcde10e`) — `Fix UTF-16 byte detection, header token matching, table filter reset, and canonical URL`
+  - `a252a24` (`a252a2422f2d3acc6b00cf168f440a38ac501d99`) — `Add project context and development handover`
+  - `d143b39` (`d143b3915ea2120664395eab6d87e58fbc64a15d`) — `Initial release: Ads Data Preflight MVP`
+- **Local Remediation Update:** `PROJECT_CONTEXT.md`, `README.md`, `FAQSection.tsx`, and `AppFooter.tsx` synchronized locally with verified repository, test (`15/15` Vitest, `4/4` Playwright), deployment, and Cloudflare Web Analytics disclosure state.
 
 ---
 
@@ -151,29 +158,15 @@ Key enforced behaviors:
 
 - **File Formats:** `.csv` and `.tsv` (UTF-8/ASCII) are supported; `.xls`/`.xlsx` and `.avro` require exporting to UTF-8 CSV first.
 - **No Source Mutation / Hashing:** Intentionally does not hash customer data or rewrite source conversion files.
-- **Domain Placeholders:** `public/robots.txt`, `public/sitemap.xml`, and `.env.example` currently reference placeholder `https://ads-data-preflight.pages.dev` until a final production domain is assigned.
+- **Google Search Console Verification Pending:** `public/robots.txt` and `public/sitemap.xml` are live and reference `https://ads-data-preflight.pages.dev/`, but `<meta name="google-site-verification" ... />` is not yet added to `index.html` pending the property-specific verification token for the `https://ads-data-preflight.pages.dev/` URL-prefix property in Google Search Console.
 - **Dev-Only Transitive Advisories:** `npm audit --omit=dev` has `0` vulnerabilities; dev-only test tooling (`jsdom`/`vite` transitive packages) reports 3 npm notices that are excluded from `dist/`.
 
 ---
 
-## 12. Exact Next Steps for Deployment
+## 12. Remaining Post-Launch Operational Steps
 
-When continuing in the new **AdsDataPreflight** Antigravity project:
-
-1. **Commit `PROJECT_CONTEXT.md` (optional):**
-   ```powershell
-   git add PROJECT_CONTEXT.md
-   git commit -m "Add project context handover documentation"
-   ```
-2. **Create & Push to GitHub Repository (once authorized):**
-   - Create an empty GitHub repository (e.g., `ads-data-preflight`) with no initial README/commits.
-   - Verify remote is empty, set `origin`, and push `main`:
-     ```powershell
-     git remote add origin <GITHUB_REPO_URL>
-     git ls-remote origin
-     git push -u origin main
-     ```
-3. **Deploy on Cloudflare Pages:**
-   - Connect the GitHub repository in **Cloudflare Dashboard → Workers & Pages → Create → Pages**.
-   - Set **Framework preset:** `Vite`, **Build command:** `npm run build`, **Build output directory:** `dist`.
-   - Set `VITE_SITE_URL` to the production URL (and update `public/robots.txt` / `public/sitemap.xml` + add Google Search Console `<meta name="google-site-verification" ... />` in `index.html` when ready).
+1. **Google Search Console Verification & Sitemap Submission:**
+   - Create or open the URL-prefix property `https://ads-data-preflight.pages.dev/` in Google Search Console and copy its property-specific HTML `<meta name="google-site-verification" content="..." />` token.
+   - Add that exact tag to `index.html`, deploy to Cloudflare Pages, click **Verify** in Search Console, and submit `https://ads-data-preflight.pages.dev/sitemap.xml` (note: sitemap submission requests crawling and does not by itself guarantee indexing).
+2. **Custom Domain Upgrade (Optional Future Step):**
+   - If moving from `ads-data-preflight.pages.dev` to a custom domain, set `VITE_SITE_URL` in Cloudflare Pages and update `public/robots.txt` and `public/sitemap.xml` to match the new canonical host.

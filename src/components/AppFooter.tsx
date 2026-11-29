@@ -15,6 +15,9 @@ export function AppFooter() {
             </span>
           </p>
           <p className="text-ink-muted m-0">
+            Hosted on Cloudflare Pages with Cloudflare Web Analytics for aggregate page-load and visit metrics (conversion file contents are never accessed).
+          </p>
+          <p className="text-ink-muted m-0">
             Independent preflight utility. Not affiliated with, endorsed by, or operated by Google LLC. Does not submit conversions or guarantee attribution.
           </p>
         </div>

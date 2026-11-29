@@ -2,7 +2,7 @@ const FAQ_ITEMS = [
   {
     question: 'Does Ads Data Preflight upload my conversion file or connect to Google Ads?',
     answer:
-      'No. All CSV and TSV parsing, validation, and diagnostic report generation run locally in your browser memory. No files, rows, customer emails, phone numbers, or click IDs are ever sent to any server, nor stored in localStorage or sessionStorage.',
+      'No. All CSV and TSV parsing, validation, and diagnostic report generation run locally in your browser memory. No files, rows, customer emails, phone numbers, or click IDs are ever sent to any server, nor stored in localStorage or sessionStorage. On the hosted Cloudflare Pages site, Cloudflare Web Analytics records aggregate page-load and visit metrics without accessing your conversion files.',
   },
   {
     question: 'Does passing local preflight guarantee Google Ads will credit every conversion?',
