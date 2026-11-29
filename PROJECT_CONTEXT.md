@@ -150,7 +150,7 @@ Key enforced behaviors:
   - `f3ef80f` (`f3ef80f5ebea6e0e2ea174725db1a678ddcde10e`) — `Fix UTF-16 byte detection, header token matching, table filter reset, and canonical URL`
   - `a252a24` (`a252a2422f2d3acc6b00cf168f440a38ac501d99`) — `Add project context and development handover`
   - `d143b39` (`d143b3915ea2120664395eab6d87e58fbc64a15d`) — `Initial release: Ads Data Preflight MVP`
-- **Local Remediation Update:** `PROJECT_CONTEXT.md`, `README.md`, `FAQSection.tsx`, and `AppFooter.tsx` synchronized locally with verified repository, test (`15/15` Vitest, `4/4` Playwright), deployment, and Cloudflare Web Analytics disclosure state.
+- **Local Remediation Update:** `index.html` (Google Search Console `<meta name="google-site-verification">` tag), `PROJECT_CONTEXT.md`, `README.md`, `FAQSection.tsx`, and `AppFooter.tsx` updated locally with verified repository, test (`15/15` Vitest, `4/4` Playwright), deployment, and Cloudflare Web Analytics disclosure state, awaiting push approval.
 
 ---
 
@@ -158,7 +158,7 @@ Key enforced behaviors:
 
 - **File Formats:** `.csv` and `.tsv` (UTF-8/ASCII) are supported; `.xls`/`.xlsx` and `.avro` require exporting to UTF-8 CSV first.
 - **No Source Mutation / Hashing:** Intentionally does not hash customer data or rewrite source conversion files.
-- **Google Search Console Verification Pending:** `public/robots.txt` and `public/sitemap.xml` are live and reference `https://ads-data-preflight.pages.dev/`, but `<meta name="google-site-verification" ... />` is not yet added to `index.html` pending the property-specific verification token for the `https://ads-data-preflight.pages.dev/` URL-prefix property in Google Search Console.
+- **Google Search Console Live Verification Pending Deploy:** `<meta name="google-site-verification" content="fBiH7eBJZ5_CzGLgcOHQ7pfgYh-8N-CmtJ53TG6G7KI" />` is prepared locally in `index.html` and verified in `dist/index.html`, awaiting push/deployment to `https://ads-data-preflight.pages.dev/` before clicking **Verify** and submitting `sitemap.xml` in Google Search Console.
 - **Dev-Only Transitive Advisories:** `npm audit --omit=dev` has `0` vulnerabilities; dev-only test tooling (`jsdom`/`vite` transitive packages) reports 3 npm notices that are excluded from `dist/`.
 
 ---
@@ -166,7 +166,7 @@ Key enforced behaviors:
 ## 12. Remaining Post-Launch Operational Steps
 
 1. **Google Search Console Verification & Sitemap Submission:**
-   - Create or open the URL-prefix property `https://ads-data-preflight.pages.dev/` in Google Search Console and copy its property-specific HTML `<meta name="google-site-verification" content="..." />` token.
-   - Add that exact tag to `index.html`, deploy to Cloudflare Pages, click **Verify** in Search Console, and submit `https://ads-data-preflight.pages.dev/sitemap.xml` (note: sitemap submission requests crawling and does not by itself guarantee indexing).
+   - Once approved, push `main` to GitHub and confirm Cloudflare Pages deployment succeeds on `https://ads-data-preflight.pages.dev/`.
+   - Click **Verify** on the `https://ads-data-preflight.pages.dev/` URL-prefix property in Google Search Console, then submit `https://ads-data-preflight.pages.dev/sitemap.xml` (note: sitemap submission requests crawling and does not by itself guarantee indexing).
 2. **Custom Domain Upgrade (Optional Future Step):**
    - If moving from `ads-data-preflight.pages.dev` to a custom domain, set `VITE_SITE_URL` in Cloudflare Pages and update `public/robots.txt` and `public/sitemap.xml` to match the new canonical host.
