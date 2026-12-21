@@ -23,6 +23,11 @@ export function AppFooter() {
         </div>
 
         <div className="flex flex-col md:items-end gap-1.5">
+          <a href="/google-ads-offline-conversion-import-csv.html" className="text-ink-secondary hover:text-ink transition-colors">Offline conversion import CSV guide</a>
+          <a href="/enhanced-conversions-for-leads-csv.html" className="text-ink-secondary hover:text-ink transition-colors">Enhanced Conversions for Leads CSV guide</a>
+          <a href="/gclid-scientific-notation-fix.html" className="text-ink-secondary hover:text-ink transition-colors">Fix GCLID scientific notation</a>
+          <a href="/privacy.html" className="text-ink-secondary hover:text-ink transition-colors">Privacy</a>
+          <a href="/terms.html" className="text-ink-secondary hover:text-ink transition-colors">Terms</a>
           <a
             href="https://support.google.com/google-ads-data-manager/answer/18830071"
             target="_blank"
