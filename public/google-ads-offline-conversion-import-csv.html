@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Google Ads Offline Conversion Import CSV Checklist | Ads Data Preflight</title>
+    <meta name="description" content="Validate GCLID, timestamps, values and duplicates in your Google Ads offline conversion import CSV before uploading." />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://ads-data-preflight.pages.dev/google-ads-offline-conversion-import-csv.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Ads Data Preflight" />
+    <meta property="og:title" content="Google Ads Offline Conversion Import CSV Checklist" />
+    <meta property="og:description" content="Validate GCLID, timestamps, values and duplicates in your Google Ads offline conversion import CSV before uploading." />
+    <meta property="og:url" content="https://ads-data-preflight.pages.dev/google-ads-offline-conversion-import-csv.html" />
+  </head>
+  <body>
+    <main>
+      <h1>Google Ads offline conversion import: CSV checklist</h1>
+      <p>Offline conversion imports fail silently when click IDs are corrupted by spreadsheets, timestamps lack timezones, or conversions fall outside the lookback window. Checking the file before upload protects attribution data you cannot re-create later.</p>
+      <ul>
+        <li>GCLID / GBRAID / WBRAID present and not mangled into scientific notation</li>
+        <li>Conversion timestamps in ISO 8601 with an explicit timezone</li>
+        <li>Conversion time after click time and inside the 90-day window</li>
+        <li>Numeric values and ISO 4217 currency codes</li>
+        <li>No duplicate order IDs</li>
+      </ul>
+      <p><a href="/">Validate your conversion file free, locally in your browser</a></p>
+      <p><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></p>
+    </main>
+  </body>
+</html>

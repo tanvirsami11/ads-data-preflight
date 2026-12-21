@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fix GCLIDs Corrupted by Excel Scientific Notation | Ads Data Preflight</title>
+    <meta name="description" content="Why Excel turns long click IDs into 2.9184E+22 and how to detect corrupted GCLIDs before a Google Ads upload." />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://ads-data-preflight.pages.dev/gclid-scientific-notation-fix.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Ads Data Preflight" />
+    <meta property="og:title" content="Fix GCLIDs Corrupted by Excel Scientific Notation" />
+    <meta property="og:description" content="Why Excel turns long click IDs into 2.9184E+22 and how to detect corrupted GCLIDs before a Google Ads upload." />
+    <meta property="og:url" content="https://ads-data-preflight.pages.dev/gclid-scientific-notation-fix.html" />
+  </head>
+  <body>
+    <main>
+      <h1>GCLIDs corrupted by Excel? Detect it before upload</h1>
+      <p>Opening a conversion CSV in Excel can rewrite long numeric click IDs in scientific notation, permanently losing digits. Once uploaded, those conversions cannot be matched to clicks.</p>
+      <ul>
+        <li>Never open raw conversion exports in Excel without text-formatting ID columns</li>
+        <li>Flag any click ID containing 'E+' as corrupted</li>
+        <li>Re-export from the source system instead of trying to repair digits</li>
+      </ul>
+      <p><a href="/">Scan your file for corrupted click IDs free</a></p>
+      <p><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></p>
+    </main>
+  </body>
+</html>

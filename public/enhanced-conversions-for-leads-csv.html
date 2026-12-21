@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Enhanced Conversions for Leads CSV: Email & Phone Rules | Ads Data Preflight</title>
+    <meta name="description" content="Check E.164 phone numbers, email formatting and SHA-256 hashes before importing Enhanced Conversions for Leads." />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://ads-data-preflight.pages.dev/enhanced-conversions-for-leads-csv.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Ads Data Preflight" />
+    <meta property="og:title" content="Enhanced Conversions for Leads CSV: Email & Phone Rules" />
+    <meta property="og:description" content="Check E.164 phone numbers, email formatting and SHA-256 hashes before importing Enhanced Conversions for Leads." />
+    <meta property="og:url" content="https://ads-data-preflight.pages.dev/enhanced-conversions-for-leads-csv.html" />
+  </head>
+  <body>
+    <main>
+      <h1>Enhanced Conversions for Leads: email and phone rules</h1>
+      <p>Enhanced Conversions for Leads matching depends on clean identifiers. Phone numbers must be strict E.164, emails normalised, and pre-hashed values must be valid 64-character SHA-256 digests — small formatting errors quietly destroy match rates.</p>
+      <ul>
+        <li>Phones in E.164: + country code, digits only, no trunk zero</li>
+        <li>Emails trimmed and lowercased before hashing</li>
+        <li>Pre-hashed values are 64-char hex SHA-256, not double-hashed</li>
+        <li>One event_id per conversion, no duplicates</li>
+      </ul>
+      <p><a href="/">Check your leads file free, locally in your browser</a></p>
+      <p><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></p>
+    </main>
+  </body>
+</html>
