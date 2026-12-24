@@ -1,3 +1,4 @@
+import { AuditOffer } from './components/AuditOffer';
 import { AppFooter } from './components/AppFooter';
 import { AppHeader } from './components/AppHeader';
 import { DocumentationSection } from './components/DocumentationSection';
@@ -76,6 +77,7 @@ export function App() {
           </div>
         )}
 
+        <AuditOffer />
         <DocumentationSection />
         <FAQSection />
       </main>
