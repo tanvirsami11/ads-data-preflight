@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ads-data-preflight.pages.dev/sitemap.xml
+Sitemap: https://ads.danubeledger.com/sitemap.xml
