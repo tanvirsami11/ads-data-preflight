@@ -10,18 +10,18 @@ export function AppHeader() {
           aria-label="Ads Data Preflight home"
         >
           <span
-            className="w-7 h-7 sm:w-8 sm:h-8 rounded-[8px] bg-brand flex items-center justify-center shrink-0"
+            className="w-7 h-7 sm:w-8 sm:h-8 rounded-[8px] bg-white flex items-center justify-center shrink-0"
             aria-hidden="true"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
               <path
                 d="M12 3.2L19.2 6.2V11.8C19.2 16.3 16.1 20.1 12 21.3C7.9 20.1 4.8 16.3 4.8 11.8V6.2L12 3.2Z"
-                fill="#FFFFFF"
+                fill="#0E7C6B"
                 fillOpacity="0.95"
               />
               <path
                 d="M8.8 12.2L11 14.4L15.5 9.6"
-                stroke="#0F766E"
+                stroke="#FFFFFF"
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
