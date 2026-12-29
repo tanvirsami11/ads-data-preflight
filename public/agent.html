@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ads Data Preflight for AI agents — free MCP + API endpoint</title>
+<meta name="description" content="Free remote MCP server and REST API that validate Google Ads conversion CSVs before Data Manager import: click-id integrity, 90-day lookback, enhanced conversions for leads, E.164 phone, value/currency, duplicates. Stateless, nothing stored.">
+<link rel="canonical" href="https://ads.danubeledger.com/agent.html">
+<style>
+  :root{--ink:#0B2E2A;--muted:#5C7370;--border:#DCE9E4;--bg:#F7FAF8;--card:#FFFFFF;--teal:#0E7C6B}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif;line-height:1.55}
+  header{background:var(--teal);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+  header .brand{font-weight:800;letter-spacing:-.02em}
+  header a{color:#fff;text-decoration:none;font-weight:600;font-size:14px}
+  main{max-width:860px;margin:0 auto;padding:32px 20px 56px}
+  h1{font-size:32px;line-height:1.15;letter-spacing:-.03em;margin:0 0 12px}
+  h2{font-size:20px;letter-spacing:-.02em;margin:32px 0 10px}
+  p,li{color:var(--ink)}
+  .muted{color:var(--muted)}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin:16px 0}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+  pre{background:var(--ink);color:#EAF4F0;border-radius:12px;padding:16px;overflow-x:auto;white-space:pre}
+  .btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;font-weight:700;border-radius:999px;padding:10px 18px;margin:4px 8px 4px 0}
+  table{border-collapse:collapse;width:100%;font-size:14px}
+  th,td{border-bottom:1px solid var(--border);text-align:left;padding:8px 6px;vertical-align:top}
+  footer{border-top:1px solid var(--border);padding:20px;text-align:center;color:var(--muted);font-size:14px}
+  footer a{color:var(--ink)}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Ads Data Preflight — MCP/API endpoint","applicationCategory":"DeveloperApplication","operatingSystem":"Web","url":"https://ads.danubeledger.com/agent.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free remote MCP server and REST API validating Google Ads conversion CSVs before Data Manager import."}
+</script>
+</head>
+<body>
+<header>
+  <span class="brand">Ads Data Preflight</span>
+  <nav><a href="/">Web tool</a> &nbsp; <a href="/agent.html">For AI agents</a></nav>
+</header>
+<main>
+  <h1>Validate Google Ads conversions from your AI agent</h1>
+  <p>A free remote <strong>MCP server</strong> and <strong>REST API</strong> that check a conversion
+  CSV <em>before</em> it goes into Google Ads Data Manager — both workflows:
+  <strong>offline conversion import</strong> (gclid/gbraid/wbraid integrity, including Excel
+  scientific-notation corruption, and the 90-day lookback window) and
+  <strong>enhanced conversions for leads</strong> (email syntax, strict E.164 phone, or
+  SHA-256 hashed identifiers) — and return masked, row-level diagnostics with fixes.
+  No account, no API key.</p>
+  <p>
+    <a class="btn" href="/mcp">MCP endpoint</a>
+    <a class="btn" href="/api/validate">REST endpoint</a>
+  </p>
+
+  <div class="card">
+    <h2 style="margin-top:0">Connect via MCP</h2>
+    <p class="muted">Streamable HTTP, stateless. Add this server to Claude, Cursor or any MCP client:</p>
+    <pre>{
+  "mcpServers": {
+    "ads-data-preflight": {
+      "url": "https://ads.danubeledger.com/mcp"
+    }
+  }
+}</pre>
+    <table>
+      <tr><th>Tool</th><th>What it does</th></tr>
+      <tr><td><code>validate_google_ads_conversions_csv</code></td><td>Validate CSV/TSV text (max 500 rows / 100 KB per call). Optional <code>mode</code> (<code>offline</code> or <code>enhanced_leads</code>; inferred when omitted), <code>timezone</code>, <code>column_mappings</code>.</td></tr>
+      <tr><td><code>get_google_ads_conversion_requirements</code></td><td>The rules for a valid conversion import, both workflows. No input, no customer data.</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">Or plain REST</h2>
+    <pre>curl -X POST https://ads.danubeledger.com/api/validate \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "csv_text": "gclid,conversion_time,conversion_name,value,currency\nCj0KCQ-example,1735689600,Purchase,49.99,USD",
+    "mode": "offline"
+  }'</pre>
+    <p class="muted">Response: <code>mode</code>, <code>export_ready</code>, row counts, the column mapping used, and
+    diagnostics (<code>severity</code>, <code>code</code>, <code>row</code>, <code>message</code>, <code>fix</code>).</p>
+  </div>
+
+  <h2>Rules it enforces</h2>
+  <ul>
+    <li>Offline rows need a <code>gclid</code>, <code>gbraid</code> or <code>wbraid</code> plus <code>conversion_time</code>; click ids corrupted into scientific notation by Excel are blocking errors.</li>
+    <li>Conversions older than 90 days fall outside the click lookback window and will not be attributed.</li>
+    <li>Enhanced-leads rows need <code>email</code> and/or <code>phone_number</code>, plain or SHA-256 hashed (64 hex); phone must be strict E.164 — <code>+countrycode</code> and digits only, no punctuation.</li>
+    <li>Naive timestamps without a timezone are rejected, never guessed. Pass unix seconds, ISO 8601 with offset, or an IANA <code>timezone</code>.</li>
+    <li><code>value</code> always needs a 3-letter ISO 4217 <code>currency</code>.</li>
+    <li>Repeated <code>order_id</code> and identical click id + time + name rows are flagged as duplicates.</li>
+  </ul>
+
+  <h2>Privacy</h2>
+  <p>The agent endpoint is stateless: input is processed in memory only, never stored or logged,
+  and identifier values (click ids, emails, phones, order ids) are masked in diagnostics.
+  If your policy forbids sending customer data to a third party, use the
+  <a href="/">web tool</a> instead — it runs entirely in your browser and uploads nothing.</p>
+
+  <h2>Limits</h2>
+  <p>Free validation tier: 500 rows / 100 KB per call, 60 requests/minute.
+  Larger files belong in the browser-local web tool.</p>
+</main>
+<footer>
+  Ads Data Preflight by Danube Ledger · <a href="/">Web tool</a> · Contact: hello@danubeledger.com<br>
+  Independent utility — not affiliated with, endorsed by, or operated by Google LLC.
+</footer>
+</body>
+</html>

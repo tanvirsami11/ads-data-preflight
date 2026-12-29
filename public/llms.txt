@@ -1,0 +1,17 @@
+# Ads Data Preflight
+
+> Validate Google Ads conversion CSV/TSV files before Data Manager import — offline conversion import (gclid/gbraid/wbraid) and enhanced conversions for leads (email/phone). Web tool runs entirely in the browser; a free stateless MCP/API endpoint serves AI agents.
+
+## For AI agents
+- MCP endpoint (Streamable HTTP, no auth): https://ads.danubeledger.com/mcp
+- MCP tools: validate_google_ads_conversions_csv (max 500 rows/call, masked diagnostics), get_google_ads_conversion_requirements
+- REST: POST https://ads.danubeledger.com/api/validate
+- Docs: https://ads.danubeledger.com/agent.html
+- Server card: https://ads.danubeledger.com/.well-known/mcp/server-card.json
+
+## Web tool and guides
+- Tool: https://ads.danubeledger.com/
+- Offline conversion import CSV: https://ads.danubeledger.com/google-ads-offline-conversion-import-csv.html
+- Enhanced conversions for leads CSV: https://ads.danubeledger.com/enhanced-conversions-for-leads-csv.html
+- GCLID scientific notation fix: https://ads.danubeledger.com/gclid-scientific-notation-fix.html
+- Offline conversions not importing: https://ads.danubeledger.com/offline-conversions-not-importing.html

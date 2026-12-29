@@ -1,0 +1,1 @@
+{"description":"Validate Google Ads conversion CSVs before Data Manager import. Free remote MCP server, stateless, nothing stored.","homepage":"https://ads.danubeledger.com/agent.html","name":"ads-data-preflight","servers":[{"name":"ads-data-preflight","transport":"streamable-http","url":"https://ads.danubeledger.com/mcp"}],"title":"Ads Data Preflight","version":"1.0.0"}

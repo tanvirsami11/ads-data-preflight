@@ -62,3 +62,25 @@ npm run preview
 4. Optional environment variable:
    - `VITE_SITE_URL` = `https://<your-production-domain>` (falls back to `CF_PAGES_URL` automatically if unset).
 5. Update `public/robots.txt` and `public/sitemap.xml` when assigning a custom domain.
+
+---
+
+## For AI agents — free MCP + REST endpoint
+
+AI agents can validate a conversion CSV before Data Manager import without a browser:
+
+- **MCP endpoint** (Streamable HTTP, no auth): `https://ads.danubeledger.com/mcp`
+  Tools: `validate_google_ads_conversions_csv` (offline click-id import + enhanced
+  conversions for leads; max 500 rows / 100 KB per call, masked diagnostics),
+  `get_google_ads_conversion_requirements`.
+- **REST twin:** `POST https://ads.danubeledger.com/api/validate` with the same JSON arguments.
+- **Docs:** https://ads.danubeledger.com/agent.html
+
+```json
+{ "mcpServers": { "ads-data-preflight": { "url": "https://ads.danubeledger.com/mcp" } } }
+```
+
+Stateless: input is processed in memory only, never stored or logged, and identifier
+values are masked in diagnostics. For larger files, or if your policy forbids sending
+customer data to a third party, use the browser-local web tool at
+https://ads.danubeledger.com.
